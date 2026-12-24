@@ -1,0 +1,33 @@
+{
+  "name": "@dialtone/quote-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Decides when an owner's spoken price is a clear quote. Plain code: no network, no AI, no database.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./receipt": {
+      "types": "./dist/receipt.d.ts",
+      "default": "./dist/receipt.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec \"test/*.test.ts\"",
+    "check": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
+  }
+}
