@@ -8,8 +8,8 @@ import { proofFor } from "./evidence.ts";
 import { buildReadBack } from "./lines.ts";
 import { readNumbers, readPrices } from "./numbers.ts";
 import { decide } from "./rules.ts";
-import { applyAnswer, confirm } from "./ticket.ts";
-import { refuses, tidy } from "./words.ts";
+import { applyAnswer, confirm, moveTo } from "./ticket.ts";
+import { asksToStop, refuses, tidy } from "./words.ts";
 
 type Found = { field: QuoteField; value: string | number };
 
@@ -76,14 +76,15 @@ const WRONG: [QuoteField, RegExp][] = [
 /**
  * Handles everything the owner says in one turn, and returns the ticket ready for nextLine().
  * Sending the same turn twice changes nothing.
+ * Set heardAll to false if the line before was cut short: a yes to half a read-back is not a yes.
  */
-export function hear(ticket: Ticket, words: string, turnId: string, at: Date): Ticket {
+export function hear(ticket: Ticket, words: string, turnId: string, at: Date, heardAll = true): Ticket {
   // A turn that was already dealt with, such as a request sent twice.
   if (ticket.answers.some((a) => a.turnId === turnId && a.words === tidy(words))) return ticket;
   const found = readAnswer(ticket, words, turnId, at);
   const readBack = buildReadBack(ticket);
   if (readBack && !ticket.asked.some((a) => a.turnId === turnId) && found.length === 0 && !refuses(words)) {
-    return confirm(ticket, readBack.digest, words, turnId, at);
+    return confirm(ticket, readBack.digest, heardAll || asksToStop(words) ? words : "", turnId, at);
   }
   const correcting = readBack !== null || awaitingCorrection(ticket);
   const changes: { field: QuoteField | null; value: string | number | null }[] = [...found];
@@ -99,3 +100,9 @@ const awaitingCorrection = (ticket: Ticket): boolean => {
   const next = decide(ticket);
   return next !== "no_price" && next.question === "correction";
 };
+
+/** After his yes, in the same call: "no, wait" or another price takes the quote back. Anything else leaves it. */
+export function hearAfterYes(ticket: Ticket, words: string, turnId: string, at: Date): Ticket {
+  if (asksToStop(words)) return applyAnswer(ticket, null, null, words, turnId, at);
+  return refuses(words) || readPrices(tidy(words)).length > 0 ? moveTo(ticket, "withdrawn") : ticket;
+}

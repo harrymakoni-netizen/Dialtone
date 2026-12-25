@@ -1,0 +1,5 @@
+{
+  "extends": "../packages/quote-engine/tsconfig.json",
+  "compilerOptions": { "types": ["node"], "skipLibCheck": true },
+  "include": ["_src", "_test", "../scripts/*.ts"]
+}

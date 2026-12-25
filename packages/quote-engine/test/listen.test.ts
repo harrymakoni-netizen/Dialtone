@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createTicket, hear, moveTo, nextLine, visibleQuote } from "../src/index.ts";
+import { createTicket, hear, hearAfterYes, moveTo, nextLine, visibleQuote } from "../src/index.ts";
 import type { Job, Ticket } from "../src/index.ts";
 import { details, freeze, gate } from "./helpers.ts";
 
@@ -61,4 +61,16 @@ test("a shorter date holds, and the price of a day is not the last day", () => {
   assert.equal(t.quote.validUntil, "2027-01-15T21:59:59Z");
   assert.equal(nextLine(call(["Yes", "Eighty US per metre", "Everything", "No"]))!.text, "Until when?");
   assert.equal(call(["Yes", "Eighty US per metre", "Everything", "No", "Five days"]).quote.validUntil, "2027-01-15T21:59:59Z");
+});
+
+test("a yes to half a read-back is not a yes, and a quote can be taken back in the same call", () => {
+  const upTo = ["Yes", "Eighty US per metre", "Everything", "Yes"];
+  const cut = hear(call(upTo), "Yes", "t5", at(5), false);
+  assert.equal(cut.state, "awaiting_yes");
+  assert.equal(hear(cut, "Yes", "t6", at(6)).state, "clear");
+  assert.equal(hear(call(upTo), "Stop calling me", "t5", at(5), false).state, "withdrawn");
+  const clear = call([...upTo, "Yes"]);
+  assert.equal(hearAfterYes(clear, "Thank you, bye", "t6", at(6)), clear);
+  assert.equal(hearAfterYes(clear, "Yes. No wait, ninety", "t5", at(6)).state, "withdrawn");
+  assert.equal(hearAfterYes(clear, "Stop calling me", "t6", at(6)).state, "withdrawn");
 });

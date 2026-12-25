@@ -2,15 +2,14 @@
 
 import { createHash } from "node:crypto";
 import { canonical } from "./canonical.ts";
-import type { Job, Line, Quote, QuoteField, Ticket } from "./contract.ts";
+import type { Line, Quote, QuoteField, Ticket } from "./contract.ts";
 import { harareDate, MONTHS, WEEKDAYS } from "./dates.ts";
+import { describeJob, jobQuestion, list } from "./job.ts";
 import { isRange } from "./numbers.ts";
 import { decide } from "./rules.ts";
 
 const BASIS = { whole_job: "for the whole job", each: "each", per_metre: "per metre", per_square_metre: "per square metre" };
 
-const list = (names: string[]): string =>
-  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** 8050 -> "80.50 US dollars". */
@@ -18,24 +17,6 @@ function money(cents: number, currency: NonNullable<Quote["currency"]>): string 
   const whole = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+$)/g, ",");
   const part = cents % 100 === 0 ? "" : `.${String(cents % 100).padStart(2, "0")}`;
   return `${whole}${part} ${currency === "USD" ? "US dollars" : "ZiG"}`;
-}
-
-/** 1200 thousandths -> "1.2". Exact, with no rounding. */
-function decimal(value: number, places: number): string {
-  const text = String(value).padStart(places + 1, "0");
-  return `${text.slice(0, -places)}.${text.slice(-places)}`.replace(/\.?0+$/, "");
-}
-
-/** "one sliding gate, 3 metres". */
-export function describeJob({ item, lengthMm, areaMm2, quantity }: Job): string {
-  const name = /^[A-Z][a-z]/.test(item) ? item.charAt(0).toLowerCase() + item.slice(1) : item;
-  const plural = (size: string, unit: string) => `${size} ${unit}${size === "1" ? "" : "s"}`;
-  const sizes = [
-    lengthMm === null ? "" : plural(decimal(lengthMm, 3), "metre"),
-    areaMm2 === null ? "" : plural(decimal(areaMm2, 6), "square metre"),
-  ].filter(Boolean);
-  const size = sizes.length ? `, ${list(sizes)}${quantity > 1 ? " each" : ""}` : "";
-  return `${quantity === 1 ? "one" : quantity} ${name}${size}`;
 }
 
 /** "Sunday 17 January" when spoken, "17 January 2027" when written. */
@@ -102,7 +83,7 @@ export function nextLine(ticket: Ticket): Line | null {
     case "good_time": return ask(`Hello, this is Dialtone, an automated assistant calling for ${ticket.businessName}. You agreed to take price questions. Is now a good time?`);
     case "price": return ask(next.repeat && isRange(ticket.answers.at(-1)?.words ?? "")
       ? "Can you give me one price for that?"
-      : `A buyer wants ${describeJob(quote.job)}. How much would you charge?`);
+      : jobQuestion(quote.job));
     case "cover": return ask("What does that price cover?");
     case "currency": return ask("Is that US dollars or ZiG?");
     case "basis": return ask("Is that for the whole job, or per metre?");

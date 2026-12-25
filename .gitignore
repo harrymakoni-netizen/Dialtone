@@ -4,3 +4,7 @@ dist/
 .env.*
 !.env.example
 .vercel/
+
+# Built files
+_dist/
+apps/dialtone/shared/

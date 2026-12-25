@@ -1,0 +1,35 @@
+{
+  "name": "dialtone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rings a business that has a phone but no website, and shares its price only after a clear yes.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "npm run build -w @dialtone/quote-engine && tsc -p api/tsconfig.build.json && node scripts/copy-shared.mjs",
+    "check": "npm run check -w @dialtone/quote-engine && tsc -p api/tsconfig.json",
+    "test": "npm test -w @dialtone/quote-engine && npm run test:api && npm run test:sites",
+    "test:api": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec \"api/_test/*.test.ts\"",
+    "test:sites": "node --test --test-reporter=spec \"apps/*/tests/*.test.mjs\"",
+    "test:browser": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-reporter=spec \"e2e/*.test.ts\"",
+    "build:sites": "node scripts/build-sites.mjs",
+    "set-sites": "node scripts/set-sites.mjs",
+    "dev": "node --disable-warning=ExperimentalWarning scripts/dev.ts",
+    "db:migrate": "node --disable-warning=ExperimentalWarning scripts/migrate.ts",
+    "make-keys": "node scripts/make-keys.mjs",
+    "voice:setup": "node --disable-warning=ExperimentalWarning scripts/voice-setup.ts"
+  },
+  "dependencies": {
+    "@dialtone/quote-engine": "0.1.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.11.0",
+    "typescript": "^6.0.3"
+  }
+}
