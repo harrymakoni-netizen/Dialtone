@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HomeFix Planner (demo)</title>
+    <meta name="description" content="A demonstration site for planning a gate. It asks Dialtone for the price that nobody has published.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="js/plan.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the plan</a>
+    <p class="demo" style="margin:0;max-width:none">Demo site, made by the Dialtone team. The material prices are invented.</p>
+    <main id="main" class="wrap">
+      <h1>Your gate, planned</h1>
+      <p>Everything here has a price except the gate itself. The welder has a phone but no website, so HomeFix asks through Dialtone.</p>
+      <div class="grid">
+        <section class="panel" aria-labelledby="size-title">
+          <h2 id="size-title">The gate</h2>
+          <svg class="drawing" viewBox="0 0 300 130" role="img" aria-label="A drawing of a sliding gate"><g fill="none" stroke="#1f4e8c" stroke-width="3"><path d="M20 20v95M280 20v95M10 115h280"/><path d="M34 34h232v70H34z"/><path d="M63 34v70M92 34v70M121 34v70M150 34v70M179 34v70M208 34v70M237 34v70"/></g></svg>
+          <form id="gate-form">
+            <div class="row">
+              <div><label for="metres">Length in metres</label><input id="metres" name="metres" inputmode="decimal" autocomplete="off" value="3"></div>
+              <div><label for="quantity">How many?</label><input id="quantity" name="quantity" type="number" min="1" max="5" value="1"></div>
+            </div>
+          </form>
+          <button id="ask" type="button">Ask Dialtone for the gate’s price</button>
+          <p class="small" style="margin-top:12px">This opens Dialtone’s own window. You decide there, and nobody is rung before you do.</p>
+        </section>
+        <section class="panel" aria-labelledby="cost-title">
+          <h2 id="cost-title">What it costs</h2>
+          <table aria-live="polite"><tbody id="plan-rows"></tbody><tfoot id="plan-sum"></tfoot></table>
+          <div id="plan-status" role="status"></div>
+          <p id="plan-problem" class="notice" role="alert" hidden></p>
+        </section>
+      </div>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask HomeFix</h2>
+        <p>Ask what is missing, change the size, or have the assistant ask Dialtone for the price.</p>
+        <p class="assistant-note">The agent runs in this page, on your own AI key. Your messages and this page’s data go to the AI provider you choose in the settings below. You confirm in Dialtone’s window before any phone rings.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+      <p class="small">Prices for the gate come from <a href="http://127.0.0.1:8080/">Dialtone</a>.</p>
+    </main>
+  </body>
+</html>

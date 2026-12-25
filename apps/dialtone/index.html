@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dialtone: a price you can trust from a business with only a phone</title>
+    <meta name="description" content="Dialtone rings a business that has a phone but no website, and shows its price only after the owner confirms it.">
+    <meta name="theme-color" content="#fbf7ee">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="js/home.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top"><div class="wrap"><a class="brand" href="./">Dialtone</a><nav aria-label="Main"><a href="play.html">Play the owner</a><a href="how.html">How it works</a></nav></div></header>
+    <main id="main" class="wrap">
+      <section class="split" aria-labelledby="hero-title">
+        <div>
+          <h1 id="hero-title">Any business with a phone can be asked for a price, even with no website.</h1>
+          <p class="lead">You ask here or on a partner site. The owner’s phone rings. Dialtone settles what the price means, reads it back, and shows it to you only after the owner says yes.</p>
+          <div class="buttons"><a class="button main" href="play.html">Play the owner</a><a class="button" href="#businesses-title">See the businesses</a></div>
+          <p class="small soft">Playing the owner needs no phone and no AI key.</p>
+        </div>
+        <div><p class="small soft">A sample quote, with invented details</p><div id="sample"></div></div>
+      </section>
+      <section id="ticket-section" aria-labelledby="ticket-title" hidden>
+        <h2 id="ticket-title">Your request</h2>
+        <div id="ticket"></div>
+        <p><a href="ticket.html">Open the full ticket</a></p>
+      </section>
+      <section aria-labelledby="businesses-title">
+        <h2 id="businesses-title" tabindex="-1">Businesses</h2>
+        <ul id="businesses" class="businesses"><li>Loading the businesses…</li></ul>
+        <noscript><p class="notice">This page needs JavaScript.</p></noscript>
+      </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Dialtone</h2>
+        <p>Ask which businesses do a job, what a quote includes, or how your request is going.</p>
+        <p class="assistant-note">The agents run in this page, on your own AI key. Your messages and this page’s data go to the AI provider you choose in the settings below. Your key never goes to Dialtone. You confirm before any phone rings.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap">Dialtone is an entry for the Open Agentic Web Challenge. Demo businesses and simulated calls are always marked.</div></footer>
+  </body>
+</html>

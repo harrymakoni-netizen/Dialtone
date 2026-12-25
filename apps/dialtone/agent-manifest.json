@@ -1,0 +1,81 @@
+{
+  "brand": "Dialtone",
+  "networks": [
+    {
+      "name": "dialtone",
+      "front_man": "dialtone_desk",
+      "hocon": "./dialtone.network.json",
+      "description": "Find a business that has a phone but no website, ask its owner for a price, and understand the quote.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which welders can I ask for a price?",
+        "Ask Demo Welding Mbare what a 3 metre sliding gate would cost.",
+        "How is my request going, and what is still not confirmed?",
+        "I'm interested in that quote. Please record it.",
+        "Can you book the welder for Tuesday and pay a deposit?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Dialtone calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "dialtone",
+    "front_man": "dialtone_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6b3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dialtone",
+        "front_man": "dialtone_desk",
+        "aliases": [
+          "dialtone",
+          "dialtone_desk"
+        ],
+        "url": "dialtone"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "find_businesses",
+      "get_business",
+      "get_quote_status",
+      "request_owner_answer",
+      "open_call_window",
+      "approve_quote"
+    ]
+  }
+}

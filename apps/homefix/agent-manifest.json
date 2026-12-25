@@ -1,0 +1,79 @@
+{
+  "brand": "HomeFix Planner",
+  "networks": [
+    {
+      "name": "homefix_planner",
+      "front_man": "homefix_planner_assistant",
+      "hocon": "./homefix_planner.network.json",
+      "description": "Plan your gate, change its size, and ask a welder on Dialtone what it would cost.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What is still missing from my gate plan?",
+        "Make the gate 4 metres long.",
+        "Ask a welder on Dialtone for a price for my gate.",
+        "Has the welder's quote come back?",
+        "Can you order the materials and pay for them?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Dialtone, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "homefix_planner",
+    "front_man": "homefix_planner_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4e8c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "homefix_planner",
+        "front_man": "homefix_planner_assistant",
+        "aliases": [
+          "homefix_planner",
+          "homefix_planner_assistant"
+        ],
+        "url": "homefix_planner"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_gate_plan",
+      "update_gate"
+    ]
+  }
+}

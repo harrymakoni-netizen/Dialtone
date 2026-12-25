@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "homefix_planner",
+      "front_man": "homefix_planner_assistant",
+      "aliases": [
+        "homefix_planner",
+        "homefix_planner_assistant"
+      ],
+      "url": "homefix_planner"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

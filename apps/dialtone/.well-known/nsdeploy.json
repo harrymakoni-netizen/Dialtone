@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "dialtone",
+      "front_man": "dialtone_desk",
+      "aliases": [
+        "dialtone",
+        "dialtone_desk"
+      ],
+      "url": "dialtone"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "homefix_planner"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
