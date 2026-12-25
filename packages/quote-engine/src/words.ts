@@ -39,7 +39,7 @@ export const refuses = (words: string): boolean => NO.test(plain(words));
 
 /** A reply to "Is now a good time?" that means no, including someone else answering. */
 export const isBadTime = (words: string): boolean =>
-  /\b(?:no|nope|nah|not now|not really|not a good|not here|not around|not available|busy|later|driving|wrong number|can't talk|bad time)\b/
+  /\b(?:no|nope|nah|not now|not really|not a good|not here|not around|not available|busy|later|driving|wrong number|can't talk|bad time|voice ?mail|leave (?:a|your) message|after the (?:tone|beep))\b/
     .test(plain(words).replace(/\bnot (?:too |very |so |that )?busy\b/g, ""));
 
 const FIRM_YES =
