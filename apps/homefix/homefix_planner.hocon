@@ -18,7 +18,7 @@
     "cruse": { "version": 1 },
 
     # The name on the consent card. scripts/set-sites.mjs changes this address.
-    "link_labels": { "http://127.0.0.1:8080/dialtone": "Dialtone" },
+    "link_labels": { "https://ask-dialtone.vercel.app/dialtone": "Dialtone" },
 
     "commondefs": {
         "replacement_strings": {
@@ -92,7 +92,7 @@ How to work:
                 "to_downstream": { "sly_data": ["dialtone_ticket"] },
                 "to_upstream": { "sly_data": ["dialtone_ticket"] }
             },
-            "tools": ["website_get_gate_plan", "website_update_gate", "http://127.0.0.1:8080/dialtone"]
+            "tools": ["website_get_gate_plan", "website_update_gate", "https://ask-dialtone.vercel.app/dialtone"]
         }
     ]
 }

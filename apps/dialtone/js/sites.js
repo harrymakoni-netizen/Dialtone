@@ -1,2 +1,2 @@
 // The partner sites that may open Dialtone's call window. scripts/set-sites.mjs changes these addresses.
-export const PARTNERS = ["http://localhost:8081"];
+export const PARTNERS = ["https://homefix-planner.vercel.app"];

@@ -16,14 +16,22 @@ const TYPES: Record<string, string> = {
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".hocon": "text/plain; charset=utf-8",
 };
 
+/** The live addresses, as scripts/set-sites.mjs wrote them. Here every file is served with the local ones instead. */
+const LIVE = {
+  dialtone: /DIALTONE = "([^"]+)"/.exec(readFileSync("apps/homefix/js/dialtone.js", "utf8"))![1]!,
+  homefix: /PARTNERS = \["([^"]+)"/.exec(readFileSync("apps/dialtone/js/sites.js", "utf8"))![1]!,
+};
+type Local = { dialtone: string; homefix: string };
+const toLocal = (text: string, local: Local): string => text.replaceAll(LIVE.dialtone, local.dialtone).replaceAll(LIVE.homefix, local.homefix);
+
 /** Sends the same headers as vercel.json, so that a policy problem shows up here first. */
-function headersFor(config: string, path: string, dialtone: string): Record<string, string> {
-  const { headers } = JSON.parse(readFileSync(config, "utf8").replaceAll("http://127.0.0.1:8080", dialtone)) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+function headersFor(config: string, path: string, local: Local): Record<string, string> {
+  const { headers } = JSON.parse(toLocal(readFileSync(config, "utf8"), local)) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
   return Object.fromEntries(headers.filter(({ source }) => new RegExp(`^${source}$`).test(path)).flatMap((h) => h.headers.map(({ key, value }) => [key, value]))
     .filter(([key]) => key !== "Strict-Transport-Security"));
 }
 
-function files(folder: string, config: string, dialtone: string, api?: (request: Request) => Promise<Response>) {
+function files(folder: string, config: string, local: Local, api?: (request: Request) => Promise<Response>) {
   return createServer(async (incoming, outgoing) => {
     const url = new URL(incoming.url ?? "/", `http://${incoming.headers.host}`);
     if (api && url.pathname.startsWith("/api/")) {
@@ -36,8 +44,8 @@ function files(folder: string, config: string, dialtone: string, api?: (request:
     if (path.endsWith("/")) path += "index.html";
     const file = join(folder, path);
     if (!file.startsWith(folder) || !statSync(file, { throwIfNoEntry: false })?.isFile()) return void outgoing.writeHead(404).end("Not found");
-    outgoing.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", ...headersFor(config, url.pathname, dialtone) });
-    outgoing.end(readFileSync(file));
+    outgoing.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", ...headersFor(config, url.pathname, local) });
+    outgoing.end(path.startsWith("/runtime/") ? readFileSync(file) : toLocal(readFileSync(file, "utf8"), local));
   });
 }
 const bodyOf = async (request: IncomingMessage): Promise<string> => {
@@ -61,7 +69,7 @@ export async function startDev({ dialtone = "http://127.0.0.1:8080", homefix = "
     PHONE_KEY: randomBytes(32).toString("base64"), RECEIPT_KEY: JSON.stringify(privateKey.export({ format: "jwk" })),
   });
   const app = makeApp({ db, settings, provider: pretend ?? provider(settings) });
-  const servers = [files(`${process.cwd()}/apps/dialtone`, "vercel.json", dialtone, app), files(`${process.cwd()}/apps/homefix`, "apps/homefix/vercel.json", dialtone)];
+  const servers = [files(`${process.cwd()}/apps/dialtone`, "vercel.json", { dialtone, homefix }, app), files(`${process.cwd()}/apps/homefix`, "apps/homefix/vercel.json", { dialtone, homefix })];
   await Promise.all([dialtone, homefix].map((address, i) => new Promise<void>((done) => {
     const { hostname, port } = new URL(address);
     servers[i]!.listen(Number(port), hostname, done);

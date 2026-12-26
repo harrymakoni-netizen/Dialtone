@@ -1,7 +1,7 @@
 // How this site asks Dialtone without the chat. It opens the same Dialtone window as the agents do,
 // through the bridge page that Dialtone publishes. scripts/set-sites.mjs changes the address.
 
-export const DIALTONE = "http://127.0.0.1:8080";
+export const DIALTONE = "https://ask-dialtone.vercel.app";
 const PROTOCOL = "nsdeploy-actions-v1";
 
 /** Opens Dialtone's window. Call it inside a click. Resolves with the ticket key, or null if the visitor cancels. */

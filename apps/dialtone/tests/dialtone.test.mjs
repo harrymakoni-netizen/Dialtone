@@ -44,6 +44,7 @@ globalThis.fetch = async (url, { method = "GET", headers = {}, body } = {}) => {
 const { registerActions } = await import("../site-actions.js");
 const { AssistantMount } = await import("../site.js");
 const { Home } = await import("../js/home.js");
+const { PARTNERS } = await import("../js/sites.js");
 const bridge = await import("../bridge/bridge-actions.js");
 Home.show = () => {};
 const posts = () => world.sent.filter((s) => s.method === "POST").map((s) => s.path);
@@ -130,8 +131,9 @@ test("the bridge: profiles for any site, tickets for partners, and a window only
   const seen = {};
   bridge.registerActions({ register: (d) => { seen[d.name] = d; } });
   assert.deepEqual(Object.keys(seen).sort(), ["find_businesses", "get_business", "get_quote_status", "open_call_window"]);
+  assert.ok(PARTNERS.length && PARTNERS.every((origin) => new URL(origin).origin === origin), "partners are exact addresses, never *");
   assert.deepEqual([seen.find_businesses.callerOrigins, seen.get_business.callerOrigins], [["*"], ["*"]]);
-  for (const name of ["get_quote_status", "open_call_window"]) assert.deepEqual(seen[name].callerOrigins, ["http://localhost:8081"]);
+  for (const name of ["get_quote_status", "open_call_window"]) assert.deepEqual(seen[name].callerOrigins, PARTNERS);
   assert.deepEqual([seen.open_call_window.effect, seen.open_call_window.confirmsInWindow], ["irreversible", true]);
   world.state = "clear";
   assert.equal((await seen.get_quote_status.execute({}, { slyData: { dialtone_ticket: KEY } })).state, "clear");

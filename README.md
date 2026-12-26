@@ -6,7 +6,7 @@ A visitor asks. The owner's phone rings. Dialtone finds out what the price means
 
 It is an entry for the Open Agentic Web Challenge.
 
-> **Where it stands.** The code and both websites run locally, and simulated calls work from start to finish. No real phone has been rung yet, nothing is hosted yet, and there are no study results.
+> **Where it stands.** The code and both websites run locally, and simulated calls work from start to finish. No real phone has been rung yet, and there are no study results.
 
 ## Try it
 
