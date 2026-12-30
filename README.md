@@ -50,7 +50,7 @@ npm run test:browser   # both sites in a real browser (needs Playwright)
 
 ## Put it online
 
-1. Make a Neon database, and run `npm run db:migrate` with its address in `DATABASE_URL`. Add `-- --demo` for the demo businesses.
+1. Make a Neon database and connect it to the Dialtone project on Vercel, so that `DATABASE_URL` is set. Each live build creates any missing tables, and the demo businesses.
 2. Make two Vercel projects from this repository. Dialtone uses the top folder, and HomeFix uses `apps/homefix`.
 3. Run `npm run set-sites -- <Dialtone's address> <HomeFix's address>`, and then the official build.
 4. Add the settings named in `.env.example`. Leave `LIVE_CALLS` as `false` until you are ready for a phone to ring.
