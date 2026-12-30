@@ -18,7 +18,7 @@ test("a price asked for in HomeFix's chat goes through Dialtone's agents and win
     method: "POST", headers: { authorization: `Bearer ${site.settings.need("ADMIN_SECRET")}` }, body: JSON.stringify({ slug: "a-test-welder", ...body }),
   }))).json() as Promise<{ code: string }>;
   const { code } = await admin({ action: "add", name: "A Test Welder", trade: "Welder", area: "Mbare", services: ["Gates"], phone: "+263700000001", callHours: { days: [1, 2, 3, 4, 5, 6, 7], start: "00:00", end: "23:59" } });
-  await admin({ action: "verify", code, consentVersion: 1, agreed: true, method: "test" });
+  await admin({ action: "verify", code, consentVersion: 2, agreed: true, method: "test" });
   await admin({ action: "publish", ownerSawPage: true });
 
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });

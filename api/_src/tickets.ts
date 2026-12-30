@@ -12,7 +12,7 @@ import { OPEN, view } from "./view.ts";
 export const LIMITS = { ownerPerDay: 3, systemPerDay: 15 };
 export const TEST_SLUG = "test-phone";
 /** 25 seconds of ringing and 3 minutes of talking, with room to spare. */
-const LONGEST_CALL_MS = 5 * 60_000;
+const LONGEST_CALL_MS = { phone: 5 * 60_000, relayed: 20 * 60_000 }; // a person types more slowly
 const HARARE_MS = 2 * 60 * 60 * 1000;
 
 export function readJob(body: Record<string, unknown>): Job {
@@ -35,7 +35,7 @@ export function isWithinHours({ days, start, end }: Hours, now: Date): boolean {
   const time = harare.toISOString().slice(11, 16);
   return days.includes(harare.getUTCDay() || 7) && time >= start && time < end;
 }
-const startOfDay = (now: Date): Date => {
+export const startOfDay = (now: Date): Date => {
   const harare = new Date(now.getTime() + HARARE_MS);
   return new Date(Date.UTC(harare.getUTCFullYear(), harare.getUTCMonth(), harare.getUTCDate()) - HARARE_MS);
 };
@@ -46,13 +46,14 @@ export async function callsAreStopped(query: Query): Promise<boolean> {
 }
 
 /** Calls that never sent an ending. We cannot know what happened, so they are "unknown". */
-async function settleOldCalls(query: Query, now: Date): Promise<void> {
-  const old = await query("select id from tickets where channel = 'phone' and state = any($1) and created_at < $2", [OPEN, new Date(now.getTime() - LONGEST_CALL_MS)]);
+export async function settleOldCalls(query: Query, now: Date): Promise<void> {
+  const old = await query("select id from tickets where channel <> 'simulated' and state = any($1) and created_at < $2", [OPEN, new Date(now.getTime() - LONGEST_CALL_MS.phone)]);
   for (const { id } of old) await settleIfOld(query, id, now);
 }
 export async function settleIfOld(query: Query, id: string, now: Date): Promise<void> {
   const stored = await load(query, id, true);
-  if (!stored || stored.ticket.quote.channel !== "phone" || now.getTime() - stored.createdAt.getTime() <= LONGEST_CALL_MS) return;
+  const longest = LONGEST_CALL_MS[stored?.ticket.quote.channel as "phone" | "relayed"];
+  if (!stored || !longest || now.getTime() - stored.createdAt.getTime() <= longest) return;
   await save(query, stored.ticket, moveTo(stored.ticket, "unknown"), now);
 }
 
@@ -80,11 +81,11 @@ export async function askOwner(db: Db, settings: Settings, provider: Provider, r
 
     const [mine] = await query("select 1 from tickets where session_hash = $1 and channel = 'phone' and state = any($2)", [sessionHash, OPEN]);
     if (mine) throw new Refusal(409, "one_at_a_time", "You already have a request open. Wait for that one to finish.");
-    const [busy] = await query("select 1 from tickets where business_id = $1 and channel = 'phone' and state = any($2)", [business!.id, OPEN]);
+    const [busy] = await query("select 1 from tickets where business_id = $1 and channel <> 'simulated' and state = any($2)", [business!.id, OPEN]);
     if (busy) throw new Refusal(409, "owner_busy", "This owner is on a call with Dialtone now. Try again in a few minutes.");
 
     const [today] = await query(
-      "select count(*) as all, count(*) filter (where t.business_id = $2) as owner from calls c join tickets t on t.id = c.ticket_id where c.started_at >= $1",
+      "select count(*) filter (where channel = 'phone') as all, count(*) filter (where business_id = $2) as owner from tickets where channel <> 'simulated' and created_at >= $1",
       [startOfDay(now), business!.id]);
     if (Number(today!.owner) >= LIMITS.ownerPerDay) throw new Refusal(429, "owner_limit", "This owner has had the most calls we allow in a day. Try again tomorrow.");
     if (Number(today!.all) >= LIMITS.systemPerDay) throw new Refusal(429, "daily_limit", "Dialtone has made the most calls it allows in a day. Try again tomorrow.");

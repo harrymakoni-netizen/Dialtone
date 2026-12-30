@@ -159,9 +159,9 @@ test("consent: nobody is rung before their code, their yes and their page", asyn
   const { code } = (await admin(add)).json;
   const publish = { action: "publish", ownerSawPage: true };
   assert.equal((await admin(publish)).json.error.code, "not_verified");
-  assert.equal((await admin({ action: "verify", code: "000000", consentVersion: 1, agreed: true, method: "in person" })).json.error.code, "wrong_code");
-  assert.equal((await admin({ action: "verify", code, consentVersion: 1, agreed: false, method: "in person" })).json.error.code, "no_consent");
-  assert.equal((await admin({ action: "verify", code, consentVersion: 1, agreed: true, method: "in person", alsoAgreed: ["study"] })).json.state, "verified");
+  assert.equal((await admin({ action: "verify", code: "000000", consentVersion: 2, agreed: true, method: "in person" })).json.error.code, "wrong_code");
+  assert.equal((await admin({ action: "verify", code, consentVersion: 2, agreed: false, method: "in person" })).json.error.code, "no_consent");
+  assert.equal((await admin({ action: "verify", code, consentVersion: 2, agreed: true, method: "in person", alsoAgreed: ["study"] })).json.state, "verified");
   assert.equal((await s.ring({ business: "new-one" })).json.error.code, "not_listed");
   assert.equal((await admin({ action: "publish" })).json.error.code, "owner_must_see");
   assert.equal((await admin(publish)).json.state, "listed");

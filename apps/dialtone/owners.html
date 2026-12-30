@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Owners · Dialtone</title>
+    <meta name="description" content="For the Dialtone team.">
+    <meta name="theme-color" content="#fbf7ee">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/owners.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top"><div class="wrap"><a class="brand" href="./">Dialtone</a><nav aria-label="Main"><a href="play.html">Play the owner</a><a href="how.html">How it works</a></nav></div></header>
+    <main id="main" class="wrap">
+      <h1>Call an owner yourself</h1>
+      <p>For the Dialtone team. You ring the owner on your own phone and read out each line. This page never rings anyone.</p>
+      <form id="unlock" class="panel">
+        <div class="field"><label for="secret">Admin secret</label><input id="secret" name="secret" type="password" required autocomplete="current-password"></div>
+        <button class="main">Open</button>
+      </form>
+      <div id="work" hidden>
+        <section aria-labelledby="call-title"><h2 id="call-title">Make a call</h2><div id="call"></div></section>
+        <section aria-labelledby="add-title"><h2 id="add-title">Add an owner</h2><div id="add"></div></section>
+        <section aria-labelledby="remove-title"><h2 id="remove-title">Remove an owner</h2><p>Do this as soon as an owner asks to stop.</p><div id="remove"></div></section>
+      </div>
+      <p id="problem" class="notice" role="alert" hidden></p>
+      <template id="consent"><blockquote>Dialtone is a service that asks prices for buyers. It may call me during the hours I choose, either automatically or through a person who reads out its questions. My number stays private. My business name, area and services can appear on Dialtone’s public pages. A quote I confirm is shared with the buyer who asked. I can stop at any time by saying “stop calling me” or by messaging the person who signed me up.</blockquote></template>
+    </main>
+    <footer><div class="wrap">Dialtone is an entry for the Open Agentic Web Challenge. Demo businesses and simulated calls are always marked.</div></footer>
+  </body>
+</html>

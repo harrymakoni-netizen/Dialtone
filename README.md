@@ -27,6 +27,7 @@ Open **Play the owner** and answer a price question yourself. It needs no phone 
 - **Code decides, AI talks.** The quote engine in `packages/quote-engine` picks every question and reads every answer. Only it can mark a quote clear, and only after a yes to the full read-back. No AI writes the prices or the owner's lines.
 - **A call is one careful act.** It needs a click in Dialtone's own window, a listed owner who agreed, calling hours, and free limits. The database notes the call before dialling, and nobody is rung again after an unclear result.
 - **The agents run in the page**, on the visitor's own AI key, which never reaches our server.
+- **Calls made by a person** use the same engine too. Someone on the team rings a real owner, reads out each line and types the exact answers. These quotes are always marked as made by a person.
 - **Play mode** uses the same engine and has no code path to a phone.
 
 | Folder | What is in it |

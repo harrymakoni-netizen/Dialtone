@@ -85,7 +85,7 @@ export async function server(t: TestContext, env: Record<string, string> = {}) {
       action: "add", slug, name: "Demo Gates", trade: "Welder", area: "Mbare", services: ["Gates"], phone: PHONE,
       callHours: { days: [1, 2, 3, 4, 5], start: "08:00", end: "17:00" }, ...more,
     }, as("admin-secret"));
-    await call("POST", "admin/businesses", { action: "verify", slug, code: added.json.code, consentVersion: 1, agreed: true, method: "in person" }, as("admin-secret"));
+    await call("POST", "admin/businesses", { action: "verify", slug, code: added.json.code, consentVersion: 2, agreed: true, method: "in person" }, as("admin-secret"));
     return call("POST", "admin/businesses", { action: "publish", slug, ownerSawPage: true }, as("admin-secret"));
   };
   const ring = async (more: Record<string, unknown> = {}, who?: Record<string, string>) =>

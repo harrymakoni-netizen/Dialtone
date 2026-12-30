@@ -80,7 +80,10 @@ export function nextLine(ticket: Ticket): Line | null {
   const ask = (text: string): Line => ({ question: next.question, text, digest: null });
   const missing = COVERED.filter((field) => quote[field] === null);
   switch (next.question) {
-    case "good_time": return ask(`Hello, this is Dialtone, an automated assistant calling for ${ticket.businessName}. You agreed to take price questions. Is now a good time?`);
+    // In a relayed call a person reads the lines, so they must not say "automated".
+    case "good_time": return ask(quote.channel === "relayed"
+      ? `Hello, I am calling for Dialtone, and I will read you its questions for ${ticket.businessName}. You agreed to take price questions. Is now a good time?`
+      : `Hello, this is Dialtone, an automated assistant calling for ${ticket.businessName}. You agreed to take price questions. Is now a good time?`);
     case "price": return ask(next.repeat && isRange(ticket.answers.at(-1)?.words ?? "")
       ? "Can you give me one price for that?"
       : jobQuestion(quote.job));

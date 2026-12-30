@@ -26,13 +26,14 @@ export async function settled(work) {
 
 /** What an agent may know about a ticket: a price only when the quote is clear. */
 export function forAgents(ticket) {
-  const { ticketId, state, simulated, business, job, missing, open, quote, rows, decision } = ticket;
+  const { ticketId, state, simulated, relayed, business, job, missing, open, quote, rows, decision } = ticket;
   return {
     ok: true, ticketId, state, simulated, business: business.name, job, decision,
     meaning: {
       no_answer: "The owner did not pick up, was busy, or it was not a good time.", no_price: "The owner could not give one firm price.",
       unknown: "The call ended before the owner confirmed. It is not known why. Nobody is rung again.", clear: "The owner confirmed this exact quote.",
     }[state] ?? (open ? "The call is still going. There is no price yet." : "There is no current quote."),
+    ...(relayed ? { howItWasAsked: "A person rang the real owner and read out Dialtone's questions. Say this with the price: Dialtone did not ring by itself." } : {}),
     ...(open ? { stillMissing: missing } : {}),
     quote: quote ? {
       lines: rows.map(({ label, text }) => `${label}: ${text}`), totalStatus: quote.totalStatus, validUntil: quote.validUntil,

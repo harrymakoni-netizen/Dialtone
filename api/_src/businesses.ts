@@ -8,7 +8,8 @@ import type { Settings } from "./settings.ts";
 import { event } from "./store.ts";
 import { withdrawBusiness } from "./tickets.ts";
 
-export const CONSENT_VERSION = 1;
+/** The wording is on apps/dialtone/owners.html. Version 2 adds calls that a person makes. */
+export const CONSENT_VERSION = 2;
 const SCOPES = ["public_example", "study", "video", "other_directories"];
 const CODE_MINUTES = 60;
 const CODE_TRIES = 5;

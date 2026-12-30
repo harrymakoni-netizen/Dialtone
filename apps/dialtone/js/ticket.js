@@ -33,7 +33,7 @@ if (!key) {
       phone(box, key, ticket, view.update);
       choose("owner");
     } else {
-      box.replaceChildren(el("p", {}, `${ticket.business.name} is answering on an ordinary phone. There is nothing for the owner to install, open or type.`));
+      box.replaceChildren(el("p", {}, ticket.relayed ? `A person rang ${ticket.business.name}, read out Dialtone’s questions and typed the exact answers.` : `${ticket.business.name} is answering on an ordinary phone. There is nothing for the owner to install, open or type.`));
     }
   } catch { /* the buyer's side already says what is wrong */ }
 }

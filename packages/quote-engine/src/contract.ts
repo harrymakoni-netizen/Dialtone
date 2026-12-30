@@ -15,7 +15,7 @@ export type Quote = {
   quoteId: string;
   version: number;
   businessSlug: string;
-  channel: "phone" | "voice_note" | "simulated";
+  channel: "phone" | "relayed" | "voice_note" | "simulated";
   job: Job;
   amountMinor: number | null;
   currency: "USD" | "ZWG" | null;

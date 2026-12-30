@@ -3,7 +3,7 @@
 //   npm run dev -- http://localhost:8080       Dialtone at another local address
 import { PGlite } from "@electric-sql/pglite";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { makeApp } from "../api/_src/app.ts";
@@ -56,7 +56,7 @@ const bodyOf = async (request: IncomingMessage): Promise<string> => {
 
 export async function startDev({ dialtone = "http://127.0.0.1:8080", homefix = "http://localhost:8081", pretend }: { dialtone?: string; homefix?: string; pretend?: Provider } = {}) {
   const lite = new PGlite();
-  for (const file of ["001_first.sql", "demo.sql"]) await lite.exec(readFileSync(`db/${file}`, "utf8"));
+  for (const file of [...readdirSync("db").filter((name) => /^\d+_.*\.sql$/.test(name)).sort(), "demo.sql"]) await lite.exec(readFileSync(`db/${file}`, "utf8"));
   const db: Db = {
     query: async (sql, values) => (await lite.query(sql, values)).rows as Record<string, unknown>[],
     tx: (work) => lite.transaction((t) => work((async (sql, values) => (await t.query(sql, values)).rows) as Query)),

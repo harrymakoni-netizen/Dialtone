@@ -15,6 +15,8 @@ export function view({ ticket, decision }: Stored, now: Date) {
     ticketId: ticket.ticketId,
     state: ticket.state,
     simulated: ticket.quote.channel === "simulated",
+    /** A real owner, but a person made the call and read out the questions. */
+    relayed: ticket.quote.channel === "relayed",
     business: { slug: ticket.quote.businessSlug, name: ticket.businessName },
     job: ticket.quote.job,
     open: OPEN.includes(ticket.state),

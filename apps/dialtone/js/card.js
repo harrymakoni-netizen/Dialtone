@@ -31,7 +31,7 @@ export function quoteCard(ticket) {
     el("div", { class: "card-top" }, icon(picture),
       el("div", {}, el("h3", {}, title), el("p", { class: "small" }, sentence)),
       ticket.simulated ? el("span", { class: "tag" }, "Simulated") : null),
-    el("dl", {}, line("From", ticket.business.name), line("Job", describeJob(ticket.job))));
+    el("dl", {}, line("From", ticket.business.name), ticket.relayed ? line("How", "Real owner, call made by a person") : null, line("Job", describeJob(ticket.job))));
   if (ticket.open) card.append(steps(ticket));
   if (ticket.quote) {
     const list = card.querySelector("dl");

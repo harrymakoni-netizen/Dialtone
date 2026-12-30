@@ -32,7 +32,7 @@ export class Plan {
       demonstration: "This is a demo site. The material prices are invented.",
       gate: { item: "Sliding gate", lengthMm: Plan.lengthMm, quantity: Plan.quantity },
       materials: MATERIALS.map(([name, cents]) => ({ name, price: dollars(cents) })),
-      gatePrice: quote ? { from: ticket.business.name, simulated: ticket.simulated, state: ticket.state, totalStatus: quote.totalStatus, lines: ticket.rows.map((r) => `${r.label}: ${r.text}`) } : "missing",
+      gatePrice: quote ? { from: ticket.business.name, simulated: ticket.simulated, callMadeByAPerson: ticket.relayed, state: ticket.state, totalStatus: quote.totalStatus, lines: ticket.rows.map((r) => `${r.label}: ${r.text}`) } : "missing",
       request: ticket ? { state: ticket.state, meaning: quote ? "The welder confirmed this exact quote." : LIVE[ticket.state] } : null,
       subtotalSoFar: Plan.sum().text,
       partner: { name: "Dialtone", link: `${DIALTONE}/`, does: "Rings a welder who has agreed to take calls, and shares the price once they confirm it." },
@@ -117,11 +117,12 @@ export class Plan {
       tr.append(th, td);
       return tr;
     };
+    const tags = ticket?.simulated ? [make("span", "Simulated", "tag")] : ticket?.relayed ? [make("span", "Call made by a person", "tag")] : [];
     let gate;
     if (ticket?.quote) {
       gate = [make("strong", ticket.rows.find((r) => /total/i.test(r.label)).text), make("span", ` ${ticket.quote.totalStatus === "complete" ? "" : "subtotal"}`),
-        ...(ticket.simulated ? [make("span", "Simulated", "tag")] : [])];
-    } else gate = [make("span", ticket?.open ? `${LIVE[ticket.state]}…` : "No price yet", "waiting"), ...(ticket?.simulated ? [make("span", "Simulated", "tag")] : [])];
+        ...tags];
+    } else gate = [make("span", ticket?.open ? `${LIVE[ticket.state]}…` : "No price yet", "waiting"), ...tags];
     document.querySelector("#plan-rows").replaceChildren(row(Plan.gate(), gate, "gate"), ...MATERIALS.map(([name, cents]) => row(name, dollars(cents))));
     const sum = Plan.sum();
     document.querySelector("#plan-sum").replaceChildren(row(sum.label, sum.text));
@@ -140,6 +141,17 @@ export class Plan {
     document.querySelector("#quantity").value = Plan.quantity;
   }
 
+  /** Opens a ticket from a link. The part after # is never sent to a server, and it leaves the address bar at once. */
+  static async open(key) {
+    history.replaceState(null, "", location.pathname);
+    try {
+      const { job } = (await readTicket(key)) ?? {};
+      if (!job) return;
+      if (!/sliding gate/i.test(job.item) || !job.lengthMm || !Plan.update(job).ok) return Plan.tell("That quote is for a different job, so it does not fit this plan.");
+      Plan.follow(key);
+    } catch (error) { Plan.tell(error.message); }
+  }
+
   static start() {
     try {
       const [lengthMm, quantity, key] = JSON.parse(sessionStorage.getItem(SAVED)) ?? [];
@@ -147,6 +159,7 @@ export class Plan {
       if (key) { Plan.key = key; Plan.look(key); }
     } catch { /* nothing saved */ }
     Plan.draw();
+    if (location.hash.length > 1) Plan.open(location.hash.slice(1));
     document.querySelector("#gate-form").addEventListener("change", (event) => {
       const form = event.currentTarget;
       const result = Plan.update({ lengthMm: Math.round(Number(form.elements.metres.value.replace(",", ".")) * 1000), quantity: Number(form.elements.quantity.value) });

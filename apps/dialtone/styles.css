@@ -125,3 +125,6 @@ th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var
   .both-views [data-view] { display: block !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+input[type=checkbox] { width: 22px; min-height: 22px; height: 22px; vertical-align: -5px; accent-color: var(--ink); }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; padding: 10px 14px; } fieldset p { margin: 6px 0; }
+blockquote { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid var(--ink); background: var(--paper); }

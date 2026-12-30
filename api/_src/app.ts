@@ -6,6 +6,7 @@ import * as businesses from "./businesses.ts";
 import type { Db } from "./db.ts";
 import { bearer, readJson, readText, Refusal, text } from "./http.ts";
 import * as play from "./play.ts";
+import * as relay from "./relay.ts";
 import { readConversation, speak, type Provider } from "./provider.ts";
 import { checkToken, hash, makeToken, randomId, same } from "./secrets.ts";
 import type { Settings } from "./settings.ts";
@@ -73,7 +74,7 @@ export function makeApp({ db, settings, provider, now: clock = () => new Date() 
     ["GET", /^tickets\/([\w-]{22})$/, async ({ request, id, now }) => db.tx(async (query) => {
       const stored = await loadWithSecret(query, id, bearer(request), now);
       await settleIfOld(query, id, now);
-      return view(stored.ticket.quote.channel === "phone" ? await loadWithSecret(query, id, bearer(request), now) : stored, now);
+      return view(stored.ticket.quote.channel !== "simulated" ? await loadWithSecret(query, id, bearer(request), now) : stored, now);
     })],
     ["POST", /^tickets\/([\w-]{22})\/decision$/, async ({ request, id, now }) => {
       fromOurPage(request);
@@ -99,6 +100,21 @@ export function makeApp({ db, settings, provider, now: clock = () => new Date() 
       const body = await readJson(request);
       const hangUp = body.hangUp === true;
       return play.reply(db, id, bearer(request), sessionOf(request), { turn: Number(body.turn), words: hangUp ? "" : text(body, "words", 500), hangUp }, now);
+    }],
+
+    // Calls that a person makes and types in. Only Dialtone's admin can do either.
+    ["POST", /^relay$/, async ({ request, now }) => {
+      fromOurPage(request);
+      adminOnly(request);
+      const body = await readJson(request);
+      return relay.start(db, text(body, "business", 60), readJob(body), callerOf(body), now);
+    }],
+    ["POST", /^relay\/([\w-]{22})\/answer$/, async ({ request, id, now }) => {
+      fromOurPage(request);
+      adminOnly(request);
+      const body = await readJson(request);
+      const hangUp = body.hangUp === true;
+      return relay.reply(db, id, { turn: Number(body.turn), words: hangUp ? "" : text(body, "words", 500), hangUp }, now);
     }],
 
     // ElevenLabs adds /chat/completions to the address it is given.
